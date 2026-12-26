@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MindGraph · 本地 Markdown 知识图谱</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- 左侧竖向图标导航栏 -->
+      <nav id="icon-rail" class="icon-rail">
+        <div class="rail-top">
+          <button class="rail-btn rail-toggle" data-view="toggle-sidebar" title="展开/折叠侧栏">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <button class="rail-btn active" data-view="graph" title="关系图谱">
+            <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7 7l4 8M17 7l-4 8"/></svg>
+          </button>
+          <button class="rail-btn" data-view="list" title="文档列表">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/><path d="M8 13h8M8 17h6"/></svg>
+          </button>
+          <button class="rail-btn" data-view="search" title="全局搜索">
+            <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          </button>
+          <button class="rail-btn rail-toggle-editor" data-view="toggle-editor" title="展开/折叠编辑器">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 4h16v16H4z"/><path d="M9 4v16"/></svg>
+          </button>
+        </div>
+        <div class="rail-bottom">
+          <button class="rail-btn" data-view="settings" title="设置">
+            <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
+          </button>
+        </div>
+      </nav>
+
+      <!-- 侧栏：文档树 -->
+      <aside id="sidebar" class="panel sidebar"></aside>
+
+      <!-- 全局搜索面板 -->
+      <aside id="search-panel" class="panel search-panel hidden">
+        <div class="search-panel-head">
+          <input id="global-search-input" type="text" placeholder="搜索笔记标题与内容…" autocomplete="off" />
+          <span id="search-count" class="search-count"></span>
+        </div>
+        <div id="search-results" class="search-results"></div>
+      </aside>
+
+      <!-- 设置面板 -->
+      <aside id="settings-panel" class="panel settings-panel hidden">
+        <div class="settings-head">设置</div>
+        <div class="settings-body">
+          <div class="setting-row">
+            <span class="setting-label">力导向物理</span>
+            <button id="set-toggle-physics" class="toggle on"></button>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">图谱分组着色</span>
+            <select id="set-color-mode" class="setting-select">
+              <option value="folder">按文件夹</option>
+              <option value="tag">按标签</option>
+              <option value="none">统一单色</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">默认显示标签</span>
+            <button id="set-toggle-labels" class="toggle"></button>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">主题</span>
+            <select id="set-theme" class="setting-select">
+              <option value="light">浅色</option>
+              <option value="dark">深色</option>
+            </select>
+          </div>
+          <div class="setting-divider"></div>
+          <div class="setting-row setting-actions">
+            <button id="set-export-json" class="btn btn-ghost">导出 JSON 备份</button>
+          </div>
+          <div class="setting-row setting-actions">
+            <button id="set-import-json" class="btn btn-ghost">导入 JSON 备份</button>
+            <input id="set-import-file" type="file" accept=".json" style="display:none" />
+          </div>
+          <div class="setting-row setting-actions">
+            <button id="set-import-md" class="btn btn-ghost">导入 .md 文件</button>
+            <input id="set-import-md-file" type="file" accept=".md,.markdown,.txt" multiple style="display:none" />
+          </div>
+          <div class="setting-row setting-actions">
+            <button id="set-export-all" class="btn btn-ghost">导出全部 .md</button>
+          </div>
+          <div class="setting-divider"></div>
+          <div class="setting-row setting-actions">
+            <button id="set-reset-seed" class="btn btn-danger">重置示例数据</button>
+          </div>
+          <div class="setting-note">重置会清空当前所有笔记，并重新载入完整示例知识库。</div>
+          <div class="setting-divider"></div>
+          <div class="setting-note">数据保存在浏览器本地 IndexedDB，无任何后端。</div>
+          <div class="setting-divider"></div>
+          <div class="shortcuts">
+            <div class="shortcuts-head">快捷键</div>
+            <div class="shortcut-row"><span>新建笔记</span><kbd>Ctrl</kbd><kbd>N</kbd></div>
+            <div class="shortcut-row"><span>全局搜索</span><kbd>Ctrl</kbd><kbd>F</kbd></div>
+            <div class="shortcut-row"><span>保存</span><kbd>Ctrl</kbd><kbd>S</kbd></div>
+            <div class="shortcut-row"><span>暂停物理</span><kbd>Space</kbd></div>
+            <div class="shortcut-row"><span>重置视角</span><kbd>R</kbd></div>
+            <div class="shortcut-row"><span>取消聚焦</span><kbd>Esc</kbd></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 图谱主区域 -->
+      <main id="graph-pane" class="graph-pane">
+        <canvas id="graph-canvas"></canvas>
+        <div id="graph-hud" class="graph-hud">
+          <button id="hud-reset" class="hud-btn" title="重置视角 (R)">⟳</button>
+          <button id="hud-pause" class="hud-btn" title="暂停物理 (Space)">⏸</button>
+          <button id="hud-focus" class="hud-btn" title="取消聚焦 (Esc)">◎</button>
+          <button id="hud-toggle-editor" class="hud-btn" title="展开/折叠编辑器">▦</button>
+        </div>
+        <div id="graph-legend" class="graph-legend"></div>
+      </main>
+
+      <!-- 编辑器 -->
+      <section id="editor" class="panel editor"></section>
+    </div>
+
+    <!-- 右键菜单容器 -->
+    <div id="context-menu" class="context-menu hidden"></div>
+    <!-- 标签颜色选择器 -->
+    <div id="tag-color-picker" class="tag-color-picker hidden">
+      <div class="tcp-title" id="tcp-title">选择颜色</div>
+      <div class="tcp-swatches" id="tcp-swatches"></div>
+      <div class="tcp-actions">
+        <button id="tcp-auto" class="btn btn-ghost">恢复自动</button>
+        <button id="tcp-close" class="btn btn-ghost">取消</button>
+      </div>
+    </div>
+    <!-- toast -->
+    <div id="toast" class="toast"></div>
+    <!-- 确认对话框 -->
+    <div id="confirm-dialog" class="confirm-dialog hidden">
+      <div class="confirm-box">
+        <div class="confirm-title" id="confirm-title">确认删除</div>
+        <div class="confirm-msg" id="confirm-msg"></div>
+        <div class="confirm-actions">
+          <button id="confirm-cancel" class="btn btn-ghost">取消</button>
+          <button id="confirm-ok" class="btn btn-danger">删除</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

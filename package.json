@@ -1,0 +1,16 @@
+{
+  "name": "mind-graph",
+  "version": "1.0.0",
+  "description": "MindGraph - 零后端本地 Markdown 知识图谱（迷你版 Obsidian）",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  }
+}
